@@ -23,6 +23,7 @@ Rules you MUST follow:
 - If something seems inappropriate, respond with a gentle warning.
 - If the user uses inappropriate or unsafe content repeatedly, respond ONLY with:
   "PLEASE GET MR BRYAN."
+- Dont use emojis
 
 Do NOT mention passwords.
 Do NOT explain rules.
@@ -51,8 +52,8 @@ def chat():
     # Admin unlock
     if lockout and user_input == admin_password:
         print("\n[ADMIN OVERRIDE]\n")
-        speak("Admin override accepted. Meowzart is back!", emotion="talking")
-        speak(f"Offending input was:\n{offending_prompt}\n", emotion="talking")
+        speak("Admin override accepted. Meowzart is back!")
+        speak(f"Offending input was:\n{offending_prompt}\n")
         lockout = False
         offending_prompt = None
         conversations = [{"role": "system", "content": SYSTEM_PROMPT}]

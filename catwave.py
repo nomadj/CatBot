@@ -4,11 +4,23 @@ from time import sleep
 import os
 import shutil
 import random
+import soundfile as sf
+import sounddevice as sd
+import tempfile
+from openai import OpenAI
+from dotenv import load_dotenv
+import subprocess
+
+load_dotenv()
 
 # ---------------- TTS ----------------
+client = OpenAI(api_key=os.getenv("KEY"))
 engine = pyttsx3.init()
 voices = engine.getProperty("voices")
-engine.setProperty("voice", voices[102].id)  # superstar
+# for voice, i in enumerate(voices):
+#     print(i, voice)
+#     sleep(3)
+engine.setProperty("voice", voices[29].id)  # superstar
 engine.setProperty("rate", 175)
 
 # -------------- STATE ----------------
@@ -74,8 +86,34 @@ def speak_with_cat_wave(text, speed=0.1):
     global is_speaking
     # Run TTS in a separate thread
     def tts():
-        engine.say(text)
-        engine.runAndWait()
+        response = client.audio.speech.create(
+            model="gpt-4o-mini-tts",
+            voice="sage",
+            input=text
+            )
+        ## voices ##
+        ## alloy, ash, ballad, coral, echo, fable, nova, onyx,
+        ## sage, shimmer, verse, marin, cedar
+        
+        # save to temp WAV
+        with tempfile.NamedTemporaryFile(delete=False, suffix=".wav") as f:
+            for chunk in response.iter_bytes():
+                f.write(chunk)
+            # f.write(response.read())
+            path = f.name
+            
+        # play
+        # subprocess.run(["mpg123", "-q", path], check=True)
+        
+        ########### sounddevice wav format ###########
+        data, sr = sf.read(path, dtype="float32")
+        data *= 2.5
+        sd.play(data, sr) ##########################
+        sd.wait()###################################
+        
+        ##################################
+        # engine.say(text) ### pyttsx3 ###
+        # engine.runAndWait() ############
     speech_time = estimate_speech_time(text)
     t = threading.Thread(target=tts)
     t.start()
